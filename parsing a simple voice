@@ -1,0 +1,98 @@
+import google.generativeai as genai
+import json
+
+# Configure Gemini API key
+genai.configure(api_key="AIzaSyDiE_k1InFRg2gqgC9ozIqV7Gu31aD9ZlY")
+
+invoice_text = """
+Date: 5/15/23
+John Doe
+Invoice #: INV-2023-001
+Items:
+Website Design - $1000
+Logo Creation - $500.00
+SEO Services - $750
+Total: $2250
+"""
+
+# Create model instance
+model = genai.GenerativeModel("gemini-2.5-flash")
+
+# Create prompt
+prompt = f"""
+Extract the following invoice details and return a valid JSON object:
+{invoice_text}
+
+Fields to include:
+- date
+- customer_name
+- invoice_number
+- items (list of {{"description": ..., "amount": ...}})
+- total
+"""
+
+# Generate response
+response = model.generate_content(prompt)
+
+# Clean and safely parse JSON
+try:
+    json_text = response.text.strip()
+    parsed_invoice = json.loads(json_text)
+    print(json.dumps(parsed_invoice, indent=2))
+except json.JSONDecodeError:
+    print("Error: The response is not valid JSON.")
+    print("Raw output:\n", response.text)
+
+
+import google.generativeai as genai
+import json
+import pandas as pd
+
+# Configure Gemini API
+genai.configure(api_key="AIzaSyDiE_k1InFRg2gqgC9ozIqV7Gu31aD9ZlY")
+
+invoice_text = """
+Date: 5/15/23
+John Doe
+Invoice #: INV-2023-001
+Items:
+Website Design - $1000
+Logo Creation - $500.00
+SEO Services - $750
+Total: $2250
+"""
+
+# Define the prompt for Gemini
+prompt = f"""
+Parse the following invoice and return a valid JSON object with the following fields:
+- Invoice Number
+- Invoice Date
+- Total
+- Number of Products
+
+The JSON must be structured so it can directly be loaded into a Pandas DataFrame.
+
+Invoice text:
+{invoice_text}
+"""
+
+# Create the model instance (you can use gemini-1.5-flash or gemini-1.5-pro)
+model = genai.GenerativeModel("gemini-2.5-flash")
+
+# Generate response
+response = model.generate_content(prompt)
+
+# Clean and parse JSON safely
+try:
+    json_text = response.text.strip()
+    parsed_invoice = json.loads(json_text)
+    print("✅ Parsed Invoice JSON:")
+    print(json.dumps(parsed_invoice, indent=2))
+
+    # Convert to Pandas DataFrame
+    df = pd.DataFrame([parsed_invoice])
+    print("\n✅ DataFrame:")
+    print(df)
+except json.JSONDecodeError:
+    print("❌ Error: Model did not return valid JSON.")
+    print("Raw output:\n", response.text)

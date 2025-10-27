@@ -1,0 +1,55 @@
+import google.generativeai as genai
+import json
+import re
+
+# Configure Gemini API
+genai.configure(api_key="AIzaSyDiE_k1InFRg2gqgC9ozIqV7Gu31aD9ZlY")
+
+# Sample product page HTML
+sample_html = """
+<div class="product-updated">
+  <h3>Super Comfy Chair</h3>
+  <p class="price">$199.99</p>
+  <ul class="features">
+    <li>Ergonomic design</li>
+    <li>Adjustable height</li>
+    <li>360-degree swivel</li>
+  </ul>
+  <p class="availability">In stock</p>
+</div>
+"""
+
+# Define the prompt for Gemini
+prompt = f"""
+You are an assistant that extracts structured data from HTML.
+Extract the following details and return **valid JSON only**:
+
+- product_name  
+- price  
+- features (as a list)  
+- availability  
+
+HTML:
+{sample_html}
+"""
+
+# Initialize model
+model = genai.GenerativeModel("gemini-2.5-flash")
+
+# Generate response
+response = model.generate_content(prompt)
+
+# Try to clean and parse JSON safely
+json_match = re.search(r"\{.*\}", response.text, re.DOTALL)
+if json_match:
+    json_text = json_match.group()
+    try:
+        product_data = json.loads(json_text)
+        print("✅ Extracted Product Data:")
+        print(json.dumps(product_data, indent=2))
+    except json.JSONDecodeError:
+        print("❌ Error: Invalid JSON returned.")
+        print("Raw output:\n", response.text)
+else:
+    print("❌ No JSON found in response:")
+    print(response.text)

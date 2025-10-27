@@ -1,0 +1,29 @@
+import json
+from openai import OpenAI
+
+client = OpenAI(api_key="YOUR_GEMINI_API_KEY")
+
+contract_text = """<your contracts here>"""
+
+response = client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=[{
+        "role": "user",
+        "content": f"""
+Extract key information from the following contracts. 
+Output strictly as valid JSON with the following fields for each contract:
+- Service Provider
+- Client
+- Effective Date
+- Term (months)
+- Monthly Fee
+- Services (list)
+- Termination Notice (days)
+
+Contracts: {contract_text}
+"""
+    }]
+)
+
+parsed_contract = json.loads(response.choices[0].message["content"])
+print(json.dumps(parsed_contract, indent=2))

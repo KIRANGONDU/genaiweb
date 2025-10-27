@@ -1,0 +1,92 @@
+import google.generativeai as genai
+import json
+
+# -------------------------------
+# 1. Configure Gemini API key
+# -------------------------------
+genai.configure(api_key="AIzaSyDiE_k1InFRg2gqgC9ozIqV7Gu31aD9ZlY")  # Replace with your actual key
+
+# -------------------------------
+# 2. Initialize Gemini model
+# -------------------------------
+model = genai.GenerativeModel("gemini-2.5-flash")  # or another Gemini model
+
+# -------------------------------
+# 3. Input text for entity recognition
+# -------------------------------
+text = "Sai kiran  visited Switzerland on July 4, 2026, and met with the prime minister."
+
+prompt = f"""
+Identify and categorize the named entities in the following text.
+Output a valid JSON object with keys "entities", where each entity has "name" and "type":
+{text}
+"""
+
+# -------------------------------
+# 4. Generate content
+# -------------------------------
+response = model.generate_content([prompt])
+
+# -------------------------------
+# 5. Extract and parse JSON output
+# -------------------------------
+output_text = response.text.strip()
+
+try:
+    data = json.loads(output_text)
+except json.JSONDecodeError:
+    print("⚠️ Output is not valid JSON. Raw response:")
+    print(output_text)
+    raise SystemExit
+
+print(json.dumps(data, indent=2))
+
+import google.generativeai as genai
+import json
+
+# -------------------------------
+# 1. Configure Gemini API key
+# -------------------------------
+genai.configure(api_key="AIzaSyDiE_k1InFRg2gqgC9ozIqV7Gu31aD9ZlY")  # Replace with your actual key
+
+# -------------------------------
+# 2. Initialize Gemini model
+# -------------------------------
+model = genai.GenerativeModel("gemini-2.5-flash")  # You can also use other Gemini models
+
+# -------------------------------
+# 3. Input text for entity recognition
+# -------------------------------
+news_article = """
+On September 15, 2023, Apple Inc. unveiled its latest iPhone models at its headquarters in Cupertino, California. 
+CEO Tim Cook presented the new devices, highlighting their advanced features. The event was attended by tech journalists from various publications, including The New York Times and TechCrunch.
+"""
+
+prompt = f"""
+Extract and categorize all named entities from the following news article. 
+Include categories such as PERSON, ORGANIZATION, DATE, LOCATION, and PRODUCT. 
+Output a valid JSON object with a key "entities", where each entity has "name" and "type": 
+{news_article}
+"""
+
+# -------------------------------
+# 4. Generate content
+# -------------------------------
+response = model.generate_content([prompt])
+
+# -------------------------------
+# 5. Extract and parse JSON output
+# -------------------------------
+output_text = response.text.strip()
+
+try:
+    data = json.loads(output_text)
+except json.JSONDecodeError:
+    print("⚠️ Output is not valid JSON. Raw response:")
+    print(output_text)
+    raise SystemExit
+
+# -------------------------------
+# 6. Print structured JSON
+# -------------------------------
+print(json.dumps(data, indent=2))

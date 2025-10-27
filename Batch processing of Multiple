@@ -1,0 +1,67 @@
+import google.generativeai as genai
+import json
+import re
+import pandas as pd
+genai.configure(api_key="AIzaSyDiE_k1InFRg2gqgC9ozIqV7Gu31aD9ZlY")
+documents = [
+    """
+    Invoice #: INV-2023-002
+    Date: June 1, 2023
+    Bill To: Jane Smith
+    Items:
+    1. Mobile App Development - $5000
+    2. UI/UX Design - $2000
+    Total: $7000
+    """,
+    """
+    Invoice #: INV-2023-003
+    Date: June 15, 2023
+    Bill To: Acme Corp
+    Items:
+    1. Cloud Migration Services - $10000
+    2. Staff Training - $3000
+    3. Ongoing Support (3 months) - $4500
+    Total: $17500
+    """
+]
+
+parsed_documents = []
+model = genai.GenerativeModel("gemini-2.5-flash")
+
+
+for doc in documents:
+    prompt = f"""
+    Parse the following invoice and return a **valid JSON object** with these fields:
+    - Invoice Number
+    - Invoice Date
+    - Total
+    - Number of Products
+
+    The JSON should be valid for direct use in a Pandas DataFrame.
+
+    Invoice:
+    {doc}
+    """
+    response = model.generate_content(prompt)
+
+    # Extract only JSON part safely
+    json_match = re.search(r"\{.*\}", response.text, re.DOTALL)
+    if json_match:
+        json_text = json_match.group()
+        try:
+            parsed = json.loads(json_text)
+            parsed_documents.append(parsed)
+        except json.JSONDecodeError:
+            print("Invalid JSON detected, skipping one document.")
+            print("Raw output:", response.text)
+    else:
+        print(" No JSON found in output:")
+        print(response.text)
+
+print(" Parsed Documents JSON:")
+print(json.dumps(parsed_documents, indent=2))
+
+if parsed_documents:
+    df = pd.DataFrame(parsed_documents)
+    print("\n Pandas DataFrame:")
+    print(df)

@@ -1,0 +1,50 @@
+import requests
+from bs4 import BeautifulSoup
+import google.generativeai as genai
+import json
+import re
+
+
+genai.configure(api_key="AIzaSyDiE_k1InFRg2gqgC9ozIqV7Gu31aD9ZlY")
+
+
+url = "https://m.cricbuzz.com/live-cricket-scores/121598/engw-vs-indw-20th-match-icc-womens-world-cup-2025"
+response = requests.get(url)
+soup = BeautifulSoup(response.text, "html.parser")
+
+# Extract page text (trim to avoid token overload)
+page_text = soup.get_text(separator="\n", strip=True)
+page_text = page_text[:15000]  # limit characters for safety
+
+# Define Gemini prompt
+prompt = f"""
+Extract structured product data from the following HTML text.
+Return valid JSON only with the following keys:
+- product_name
+- price
+- product_description
+
+HTML content:
+{page_text}
+"""
+
+# Create model
+model = genai.GenerativeModel("gemini-2.5-flash")
+
+# Generate structured output
+response = model.generate_content(prompt)
+
+# Parse JSON safely
+json_match = re.search(r"\{.*\}", response.text, re.DOTALL)
+if json_match:
+    json_text = json_match.group()
+    try:
+        product_data = json.loads(json_text)
+        print("Extracted Product Info:")
+        print(json.dumps(product_data, indent=2))
+    except json.JSONDecodeError:
+        print("JSON parsing failed. Raw model output:")
+        print(response.text)
+else:
+    print("No JSON found in model output.")
+    print(response.text)

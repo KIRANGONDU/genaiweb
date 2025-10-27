@@ -1,0 +1,60 @@
+import google.generativeai as genai
+import json
+import pandas as pd
+from pandasql import sqldf
+
+# Configure Gemini API
+genai.configure(api_key="AIzaSyDiE_k1InFRg2gqgC9ozIqV7Gu31aD9ZlY")  
+
+# Create model
+model = genai.GenerativeModel("gemini-2.5-flash")
+
+# English query
+english_query = "Find top 5 customers by revenue."
+
+# Construct prompt
+prompt = f"""
+You are a SQL expert. Convert the following English query to SQL.
+Output ONLY valid JSON with this exact structure:
+{{
+  "sql_query": "<your SQL statement>"
+}}
+
+Assume the data is in a table named 'customers' with these columns:
+customer_id, customer_name, revenue
+
+English query: {english_query}
+"""
+
+# Generate response
+response = model.generate_content(
+    prompt,
+    generation_config=genai.GenerationConfig(
+        temperature=0,
+        max_output_tokens=512,
+        response_mime_type="application/json"
+    )
+)
+
+# Parse clean JSON output
+try:
+    json_output = json.loads(response.text)
+except json.JSONDecodeError:
+    json_output = {"sql_query": response.text.strip()}
+
+print("🧠 Generated SQL Query:\n", json_output["sql_query"], "\n")
+
+# --- ✅ Create DataFrame with the SAME name as the table in SQL ---
+customers = pd.DataFrame({
+    "customer_id": [1, 2, 3, 4, 5, 6, 7],
+    "customer_name": ["Alice", "Bob", "Charlie", "David", "Eva", "Frank", "Grace"],
+    "revenue": [1000, 5000, 3000, 7000, 2000, 8000, 10000]
+})
+
+print("📊 Sample Data:\n", customers, "\n")
+
+# --- Run SQL on DataFrame ---
+pysqldf = lambda q: sqldf(q, globals())
+result_df = pysqldf(json_output["sql_query"])
+
+print("✅ SQL Result:\n", result_df)

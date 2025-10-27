@@ -1,0 +1,58 @@
+import google.generativeai as genai
+import json
+
+# -------------------------------
+# 1. Configure Gemini API key
+# -------------------------------
+genai.configure(api_key="AIzaSyDiE_k1InFRg2gqgC9ozIqV7Gu31aD9ZlY")  # Replace with your actual key
+
+# -------------------------------
+# 2. Initialize Gemini model
+# -------------------------------
+model = genai.GenerativeModel("gemini-2.5-flash")
+
+# -------------------------------
+# 3. Load local image as bytes
+# -------------------------------
+image_path = r"D:\Chrome Downloads\ChatGPT Image Oct 20, 2025, 12_11_24 AM.png"
+
+with open(image_path, "rb") as f:
+    image_bytes = f.read()
+
+# -------------------------------
+# 4. Define prompt
+# -------------------------------
+prompt = """
+Extract the store name, date, and total amount from this receipt image.
+Output a valid JSON object with keys: "store_name", "date", and "total".
+"""
+
+# -------------------------------
+# 5. Generate content
+# -------------------------------
+response = model.generate_content(
+    [
+        prompt,
+        {
+            "mime_type": "image/png",  # Use image/jpeg if your image is JPG
+            "data": image_bytes,
+        },
+    ]
+)
+
+# -------------------------------
+# 6. Extract and parse output
+# -------------------------------
+output_text = response.text.strip()
+
+try:
+    data = json.loads(output_text)
+except json.JSONDecodeError:
+    print("⚠️ Model output was not clean JSON, showing raw text:\n")
+    print(output_text)
+    raise SystemExit
+
+# -------------------------------
+# 7. Print structured data
+# -------------------------------
+print(json.dumps(data, indent=2))

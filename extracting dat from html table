@@ -1,0 +1,64 @@
+import google.generativeai as genai
+import pandas as pd
+import json
+
+# Configure Gemini API key
+genai.configure(api_key="YOUR_GEMINI_API_KEY")
+
+# Sample HTML table
+html_table = """
+<table>
+  <tr>
+    <th>Name</th>
+    <th>Age</th>
+    <th>City</th>
+  </tr>
+  <tr>
+    <td>John Doe</td>
+    <td>30</td>
+    <td>New York</td>
+  </tr>
+  <tr>
+    <td>Jane Smith</td>
+    <td>25</td>
+    <td>London</td>
+  </tr>
+  <tr>
+    <td>Bob Johnson</td>
+    <td>35</td>
+    <td>Paris</td>
+  </tr>
+</table>
+"""
+
+# Initialize Gemini model
+model = genai.GenerativeModel("gemini-1.5-flash")
+
+# Prompt to extract JSON data
+prompt = f"""
+Extract the data from this HTML table into JSON format.
+Output must be a valid JSON object with columns as keys.
+
+HTML:
+{html_table}
+"""
+
+# Generate response
+response = model.generate_content(prompt)
+
+# Extract text safely
+text_output = response.text.strip()
+
+# Try to parse JSON output
+try:
+    data = json.loads(text_output)
+except json.JSONDecodeError:
+    print("Model output was not clean JSON, printing raw output:\n")
+    print(text_output)
+    raise SystemExit
+
+# Convert to DataFrame
+df = pd.DataFrame(data)
+
+# Display the DataFrame
+print(df)
